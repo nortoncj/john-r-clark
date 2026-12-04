@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Base title="Blog" description="Tips, projects and stories from John R Clark & CO.">
+  <section class="star-field px-4 py-14 text-white md:px-8">
+    <div class="mx-auto max-w-6xl">
+      <p class="eyebrow mb-4 text-silver"><span class="text-flag-red">★</span> The Blog</p>
+      <h1 class="font-black" style="font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -0.02em">
+        Notes from the job site.
+      </h1>
+    </div>
+  </section>
+  <div class="stripes"></div>
+
+  <section class="bg-paper px-4 py-16 md:px-8">
+    <div class="mx-auto max-w-6xl">
+      {
+        posts.length === 0 ? (
+          <div class="card mx-auto max-w-2xl p-10 text-center">
+            <h2 class="mb-3 text-2xl font-bold text-navy">No posts yet.</h2>
+            <p class="text-steel">Check back soon, or give John a call.</p>
+          </div>
+        ) : (
+          <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p) => (
+              <a href={`/blog/${p.id}`} class="card flex flex-col overflow-hidden">
+                {p.data.image && (
+                  <Image src={p.data.image} alt={p.data.imageAlt ?? ''} class="aspect-[16/10] w-full object-cover" widths={[400, 700]} sizes="(min-width: 1024px) 380px, 100vw" />
+                )}
+                <div class="flex flex-1 flex-col gap-3 p-6">
+                  <p class="eyebrow text-flag-red">{fmt(p.data.date)}</p>
+                  <h2 class="text-2xl font-bold text-navy">{p.data.title}</h2>
+                  <p class="text-base text-steel">{p.data.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>

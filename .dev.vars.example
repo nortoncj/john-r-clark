@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run cf:dev` (local Pages Functions).
+# In production, set these in Cloudflare: Pages project > Settings > Variables and Secrets.
+RESEND_API_KEY=re_xxxxxxxxx
+CONTACT_TO=johnwallpaperguy@gmail.com
+# Must be an address on a domain verified in Resend. For first tests use: onboarding@resend.dev
+CONTACT_FROM=John R Clark & CO <onboarding@resend.dev>
+# Optional. If set, the function rejects submissions that fail Turnstile.
+TURNSTILE_SECRET=

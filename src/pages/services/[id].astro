@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return services.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry, others: services.filter((s) => s.id !== entry.id) },
+  }));
+}
+
+const { entry, others } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.excerpt}>
+  <section class="star-field px-4 py-14 text-white md:px-8 md:py-20">
+    <div class="mx-auto max-w-4xl">
+      <a href="/services" class="eyebrow text-silver hover:text-white">← All services</a>
+      <span class="chip mt-6"><span class="text-flag-red">★</span> {entry.data.type}</span>
+      <h1 class="mt-4 font-black" style="font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em">
+        {entry.data.title}
+      </h1>
+      <p class="mt-5 text-xl text-white/85">{entry.data.excerpt}</p>
+    </div>
+  </section>
+  <div class="stripes"></div>
+
+  <section class="bg-white px-4 py-16 md:px-8">
+    <div class="mx-auto max-w-4xl">
+      {
+        entry.data.image && (
+          <div class="photo-frame mb-12">
+            <Image
+              src={entry.data.image}
+              alt={entry.data.imageAlt ?? entry.data.title}
+              class="aspect-[16/10] w-full object-cover"
+              widths={[600, 900, 1300]}
+              sizes="(min-width: 896px) 880px, 100vw"
+              loading="eager"
+            />
+          </div>
+        )
+      }
+      <div class="prose-jrcc text-lg">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-paper px-4 py-14 md:px-8">
+    <div class="mx-auto max-w-4xl">
+      <h2 class="heading-underline mb-8 text-2xl font-bold text-navy">Other services</h2>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {
+          others.map((s) => (
+            <li>
+              <a href={`/services/${s.id}`} class="card flex items-center gap-3 p-5 font-bold text-navy">
+                <span class="text-flag-red">★</span> {s.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

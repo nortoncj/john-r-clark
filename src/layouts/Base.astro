@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import '@fontsource-variable/merriweather';
+import '@fontsource-variable/open-sans';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title
+  ? `${title} | ${SITE.name}`
+  : `${SITE.name} | Wallpaper Installation & Handyman, Tampa Bay`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: SITE.name,
+  description: SITE.description,
+  telephone: SITE.phone,
+  email: SITE.email,
+  areaServed: SITE.area,
+  priceRange: '$$',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#3c3b6e" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:p-3"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="flex-grow">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

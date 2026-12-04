@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { SITE, NAV } from '../config';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto bg-navy-deep text-white">
+  <div class="flag-rule"></div>
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-3 md:px-8">
+    <div>
+      <p class="font-sans text-xl font-bold uppercase tracking-wider">{SITE.name}</p>
+      <p class="mt-3 text-base text-white/80">
+        <span class="text-flag-red">★</span> Serving veterans &amp; families with the job-done-right standard.
+      </p>
+    </div>
+
+    <nav aria-label="Footer">
+      <p class="eyebrow mb-4 text-silver">Explore</p>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-2 text-base">
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={item.href} class="text-white/85 hover:text-white hover:underline">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="space-y-3 text-base">
+      <p class="eyebrow mb-4 text-silver">Get in touch</p>
+      <a href={SITE.phoneHref} class="flex items-center gap-3 text-white hover:underline">
+        <Icon name="phone" class="h-5 w-5 text-flag-red" />
+        {SITE.phone}
+      </a>
+      <a href={`mailto:${SITE.email}`} class="flex items-center gap-3 break-all text-white hover:underline">
+        <Icon name="mail" class="h-5 w-5 shrink-0 text-flag-red" />
+        {SITE.email}
+      </a>
+      <p class="flex items-center gap-3 text-white/85">
+        <Icon name="pin" class="h-5 w-5 shrink-0 text-flag-red" />
+        {SITE.area}
+      </p>
+    </div>
+  </div>
+  <div class="stripes opacity-90"></div>
+  <p class="bg-navy-deep px-4 py-5 text-center font-sans text-sm text-white/70">
+    © {year} {SITE.name}. All rights reserved.
+  </p>
+</footer>

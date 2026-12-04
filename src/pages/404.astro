@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+
+<Base title="Page not found">
+  <section class="bg-paper px-4 py-24 text-center md:px-8">
+    <p class="text-7xl text-flag-red">★</p>
+    <h1 class="mt-6 text-4xl font-black text-navy">That page wandered off the job site.</h1>
+    <p class="mx-auto mt-4 max-w-xl text-steel">
+      The link may be old or mistyped. Head back home, or call John at {SITE.phone}.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="/" class="btn btn-red">Back to Home</a>
+      <a href="/contact" class="btn btn-outline">Contact</a>
+    </div>
+  </section>
+</Base>

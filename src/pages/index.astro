@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE } from '../config';
+import john from '../assets/images/john-r-clark.jpg';
+import mural from '../assets/images/statue-of-liberty-mural-wallpaper.jpg';
+
+const featured = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+---
+
+<Base>
+  <!-- HERO -->
+  <section class="star-field text-white">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-2">
+      <div class="flex flex-col gap-6">
+        <p class="eyebrow text-silver"><span class="text-flag-red">★</span> Serving Veterans &amp; Family Operated</p>
+        <h1 class="font-black" style="font-size: clamp(2.2rem, 5.5vw, 3.6rem); letter-spacing: -0.02em">
+          30 Years of Straight Talk &amp; Solid Work.
+        </h1>
+        <p class="max-w-lg text-xl text-white/85">
+          Serving veterans and anyone who needs the job done right. Professional wallpaper installation and property
+          maintenance.
+        </p>
+        <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+          <a href="/contact#contact-form" class="btn btn-red">Request a Quote</a>
+          <a href={SITE.phoneHref} class="btn btn-light">
+            <Icon name="phone" class="h-5 w-5" />
+            Call {SITE.phone}
+          </a>
+        </div>
+      </div>
+      <div class="photo-frame relative h-72 bg-navy-deep md:h-[480px]">
+        <Image
+          src={mural}
+          alt="Statue of Liberty mural wallpaper installed on a feature wall"
+          class="h-full w-full object-cover"
+          widths={[500, 800, 1100]}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          loading="eager"
+        />
+        <span class="eyebrow absolute bottom-0 left-0 bg-flag-red px-4 py-2 text-white">Feature mural install</span>
+      </div>
+    </div>
+    <div class="stripes"></div>
+  </section>
+
+  <!-- MEET JOHN -->
+  <section class="bg-white px-4 py-20 md:px-8">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="heading-underline mb-6 text-3xl font-bold text-navy">Meet John R Clark</h2>
+        <div class="photo-frame aspect-square overflow-hidden">
+          <Image
+            src={john}
+            alt="John R Clark, owner of John R Clark & CO"
+            class="h-full w-full object-cover"
+            widths={[400, 700, 1000]}
+            sizes="(min-width: 1024px) 380px, 100vw"
+          />
+        </div>
+      </div>
+      <div class="flex flex-col gap-6 lg:col-span-8">
+        <p class="text-xl text-ink">
+          I'm a handyman amongst other things, and I've been running this business for over 30 years. I believe in doing
+          the job right the first time, communicating honestly, and standing behind my work.
+        </p>
+        <p class="text-steel">
+          Whether it's complex wallpaper installation or routine property maintenance, my team and I approach every job
+          with the discipline and precision learned in service.
+        </p>
+        <p class="eyebrow flex items-center gap-3 pt-2 text-flag-red">
+          <span class="text-2xl" aria-hidden="true">🐾</span> Dogs are always welcome on the job site.
+        </p>
+        <div>
+          <a href="/about" class="btn btn-outline">More about John</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT WORK -->
+  <section class="bg-tan/40 px-4 py-20 md:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <p class="star-divider eyebrow mb-4 justify-center text-flag-red">★ ★ ★</p>
+        <h2 class="mb-4 text-3xl font-bold text-ink md:text-4xl">Expert Wallpaper Installation</h2>
+        <p class="text-steel">
+          Precision matching, flawless seams, and durable application for commercial and residential properties.
+          Services also include drywall repair and custom painting.
+        </p>
+      </div>
+      <div class="grid gap-8 md:grid-cols-2">
+        {
+          featured.map((item) => (
+            <a href="/gallery" class="card group flex flex-col p-2">
+              <div class="relative h-64 overflow-hidden md:h-80">
+                <Image
+                  src={item.data.image}
+                  alt={item.data.alt}
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  widths={[500, 800, 1100]}
+                  sizes="(min-width: 768px) 560px, 100vw"
+                />
+              </div>
+              <div class="border-t-4 border-flag-red px-3 pb-3 pt-4">
+                <h3 class="eyebrow text-base text-navy">{item.data.title}</h3>
+                <p class="mt-2 text-steel">{item.data.caption}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+      <div class="mt-12 text-center">
+        <a href="/gallery" class="btn btn-outline">View Full Gallery</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <section class="bg-navy px-4 py-6 md:px-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center md:flex-row md:gap-10">
+      <span class="eyebrow flex items-center gap-2 text-base text-white"><span class="text-flag-red text-xl">★</span> Serving Veterans &amp; Family Operated</span>
+      <span class="hidden text-silver md:inline">|</span>
+      <span class="eyebrow flex items-center gap-2 text-base text-white"><span class="text-flag-red text-xl">★</span> Auxiliary Member for Life</span>
+      <span class="hidden text-silver md:inline">|</span>
+      <span class="eyebrow flex items-center gap-2 text-base text-white"><span class="text-flag-red text-xl">★</span> 30+ Years in Business</span>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Services"
+  description="Wallpaper installation, painting, drywall repair, murals and property maintenance in Tampa Bay."
+>
+  <section class="star-field px-4 py-16 text-white md:px-8 md:py-20">
+    <div class="mx-auto max-w-6xl">
+      <p class="eyebrow mb-4 text-silver"><span class="text-flag-red">★</span> What We Do</p>
+      <h1 class="max-w-4xl font-black" style="font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.02em">
+        Wallpaper installation first. Everything else done with the same steady hand.
+      </h1>
+      <p class="mt-6 max-w-3xl text-xl text-white/85">
+        I do everything with the same meticulous attention to detail and unwavering commitment to quality that has
+        defined my career for over three decades.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <span class="chip"><span class="text-flag-red">★</span> Detail-first craft</span>
+        <span class="chip"><span class="text-flag-red">★</span> Veteran-focused service</span>
+        <span class="chip"><span class="text-flag-red">★</span> 30+ years of field-earned trust</span>
+      </div>
+    </div>
+  </section>
+  <div class="stripes"></div>
+
+  <section class="bg-white px-4 py-20 md:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="mb-12">
+        <p class="eyebrow mb-3 text-flag-red">Services</p>
+        <h2 class="text-3xl font-bold text-navy md:text-5xl">Check Out My Services</h2>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-2">
+        {
+          services.map((s) => (
+            <article class="card flex flex-col overflow-hidden">
+              <a href={`/services/${s.id}`} class="block" aria-hidden="true" tabindex="-1">
+                {s.data.image ? (
+                  <Image
+                    src={s.data.image}
+                    alt={s.data.imageAlt ?? s.data.title}
+                    class="aspect-[16/10] w-full object-cover"
+                    widths={[500, 800, 1100]}
+                    sizes="(min-width: 768px) 560px, 100vw"
+                  />
+                ) : (
+                  <div class="star-field flex aspect-[16/10] w-full items-center justify-center">
+                    <span class="text-7xl text-white/90">★</span>
+                  </div>
+                )}
+              </a>
+              <div class="flex flex-1 flex-col gap-5 p-6 md:p-8">
+                <span class="chip self-start"><span class="text-flag-red">★</span> {s.data.type}</span>
+                <h3 class="text-2xl font-bold text-navy md:text-3xl">
+                  <a href={`/services/${s.id}`} class="hover:text-flag-red">{s.data.title}</a>
+                </h3>
+                <p class="flex-1 text-steel">{s.data.excerpt}</p>
+                <div>
+                  <a href={`/services/${s.id}`} class="btn btn-red">View Details</a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand eyebrow="Looking forward to working with you" heading="Next step: Inquire about a service" text="Contact me today to discuss your project and receive a customized quote." />
+</Base>

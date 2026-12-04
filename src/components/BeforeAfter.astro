@@ -1,0 +1,153 @@
+---
+/**
+ * Before / After slider. No library, no dependencies.
+ * Two stacked images; the "before" one is clipped by a CSS variable that a
+ * (visually hidden) native range input controls. Because it's a real
+ * <input type="range">, it works with touch, mouse AND keyboard for free.
+ */
+import { Image } from 'astro:assets';
+
+interface Props {
+  before: ImageMetadata;
+  after: ImageMetadata;
+  alt: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  /** Start position of the divider, 0-100 */
+  start?: number;
+  /** Only for demo content: fakes a "before" look from the same photo. Remove when you have a real before shot. */
+  fakeBeforeLook?: boolean;
+}
+
+const {
+  before,
+  after,
+  alt,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  start = 50,
+  fakeBeforeLook = false,
+} = Astro.props;
+---
+
+<div class="ba" data-ba style={`--pos:${start}%`}>
+  <Image src={after} alt={`${alt}, after`} widths={[600, 900, 1200]} sizes="(min-width: 1024px) 560px, 100vw" class="ba-img" />
+  <div class="ba-before">
+    <Image
+      src={before}
+      alt={`${alt}, before`}
+      widths={[600, 900, 1200]}
+      sizes="(min-width: 1024px) 560px, 100vw"
+      class:list={['ba-img', fakeBeforeLook && 'ba-fake-before']}
+    />
+  </div>
+  <span class="ba-tag ba-tag-left">{beforeLabel}</span>
+  <span class="ba-tag ba-tag-right">{afterLabel}</span>
+  <div class="ba-line" aria-hidden="true"><span class="ba-knob">&#8596;</span></div>
+  <input
+    class="ba-range"
+    type="range"
+    min="0"
+    max="100"
+    value={start}
+    aria-label={`Slide to compare before and after: ${alt}`}
+  />
+</div>
+
+<style is:global>
+  .ba {
+    --pos: 50%;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #ddd;
+    border: 6px solid #fff;
+    outline: 2px solid #c0c0c0;
+    box-shadow: 0 20px 40px rgba(38, 37, 77, 0.2);
+    user-select: none;
+  }
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .ba-before {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+  .ba-fake-before {
+    filter: grayscale(1) brightness(1.15) contrast(0.6);
+  }
+  .ba-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 4px;
+    margin-left: -2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+  }
+  .ba-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    background: #b22234;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  .ba-tag {
+    position: absolute;
+    top: 12px;
+    padding: 0.3rem 0.7rem;
+    background: rgba(38, 37, 77, 0.85);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .ba-tag-left { left: 12px; }
+  .ba-tag-right { right: 12px; }
+  .ba-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y; /* page can still scroll vertically on phones */
+  }
+  .ba:focus-within .ba-knob {
+    outline: 3px solid #3c3b6e;
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((el) => {
+    const range = el.querySelector<HTMLInputElement>('.ba-range');
+    if (!range) return;
+    const update = () => el.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', update);
+    update();
+  });
+</script>

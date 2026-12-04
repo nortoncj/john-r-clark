@@ -1,0 +1,164 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { transformations } from '../data/transformations';
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const entries = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order);
+const items = await Promise.all(
+  entries.map(async (e) => ({
+    ...e.data,
+    catSlug: slug(e.data.category),
+    full: (await getImage({ src: e.data.image, width: 1600 })).src,
+  }))
+);
+const categories = [...new Map(items.map((i) => [i.catSlug, i.category])).entries()];
+---
+
+<Base title="Gallery" description="Real wallpaper, mural, flooring and carpentry projects by John R Clark & CO. No stock photos.">
+  <section class="star-field px-4 py-16 text-white md:px-8 md:py-20">
+    <div class="mx-auto max-w-6xl">
+      <p class="eyebrow mb-4 text-silver"><span class="text-flag-red">★</span> Gallery</p>
+      <h1 class="max-w-4xl font-black" style="font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.02em">
+        30 years of work. No stock photos. All my work.
+      </h1>
+      <p class="mt-5 text-xl text-white/85">Tap any photo to see it bigger. Filter by the type of work.</p>
+    </div>
+  </section>
+  <div class="stripes"></div>
+
+  <!-- BEFORE / AFTER -->
+  {
+    transformations.length > 0 && (
+      <section class="bg-white px-4 py-20 md:px-8">
+        <div class="mx-auto max-w-6xl">
+          <p class="eyebrow mb-3 text-flag-red">See the difference</p>
+          <h2 class="mb-10 text-3xl font-bold text-navy md:text-4xl">Before &amp; After</h2>
+          <div class="grid gap-12 lg:grid-cols-2">
+            {transformations.map((t) => (
+              <figure>
+                <BeforeAfter before={t.before} after={t.after} alt={t.alt} fakeBeforeLook={t.fakeBeforeLook} />
+                <figcaption class="mt-4">
+                  <p class="text-xl font-bold text-navy">{t.title}</p>
+                  <p class="text-steel">{t.caption}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- GALLERY GRID -->
+  <section class="bg-paper px-4 py-20 md:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="mb-10 flex flex-wrap gap-3" role="group" aria-label="Filter gallery">
+        <button type="button" data-filter="all" class="filter-btn is-active">All Work</button>
+        {categories.map(([s, name]) => <button type="button" data-filter={s} class="filter-btn">{name}</button>)}
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3" id="grid">
+        {
+          items.map((i) => (
+            <button
+              type="button"
+              class="card g-item overflow-hidden text-left"
+              data-cat={i.catSlug}
+              data-full={i.full}
+              data-title={i.title}
+              data-caption={i.caption}
+              data-alt={i.alt}
+            >
+              <Image
+                src={i.image}
+                alt={i.alt}
+                class="aspect-[4/3] w-full object-cover"
+                widths={[400, 700, 1000]}
+                sizes="(min-width: 1280px) 380px, (min-width: 768px) 50vw, 100vw"
+              />
+              <span class="flex flex-col gap-3 p-6">
+                <span class="chip self-start">{i.category}</span>
+                <span class="text-2xl font-bold text-navy">{i.title}</span>
+                <span class="text-steel">{i.caption}</span>
+                <span class="eyebrow text-flag-red">Tap to enlarge</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand eyebrow="Ready for proof" heading="We show real work." text="Let me be a part of your story." />
+
+  <dialog id="lightbox" class="m-auto w-[min(1100px,94vw)] max-h-[92vh] overflow-auto border-4 border-white bg-paper p-0">
+    <form method="dialog" class="sticky top-0 z-10 flex justify-end bg-paper">
+      <button class="eyebrow px-6 py-4 text-navy hover:text-flag-red" aria-label="Close">Close ✕</button>
+    </form>
+    <img id="lb-img" src="" alt="" class="max-h-[65vh] w-full object-contain bg-navy-deep" />
+    <div class="p-6 md:p-8">
+      <h2 id="lb-title" class="mb-3 text-3xl font-bold text-navy"></h2>
+      <p id="lb-caption" class="text-steel"></p>
+    </div>
+  </dialog>
+</Base>
+
+<style is:global>
+  .filter-btn {
+    border: 2px solid #c0c0c0;
+    background: #fff;
+    color: #3c3b6e;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+  }
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: #b22234;
+    border-color: #b22234;
+    color: #fff;
+  }
+  .g-item.is-hidden { display: none; }
+  #lightbox::backdrop { background: rgba(17, 20, 32, 0.92); }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLButtonElement>('.g-item');
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const title = document.getElementById('lb-title')!;
+  const caption = document.getElementById('lb-caption')!;
+
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      items.forEach((it) => it.classList.toggle('is-hidden', f !== 'all' && it.dataset.cat !== f));
+    })
+  );
+
+  items.forEach((it) =>
+    it.addEventListener('click', () => {
+      img.src = it.dataset.full || '';
+      img.alt = it.dataset.alt || '';
+      title.textContent = it.dataset.title || '';
+      caption.textContent = it.dataset.caption || '';
+      dialog.showModal();
+    })
+  );
+
+  // Click on the dark backdrop closes it too
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>

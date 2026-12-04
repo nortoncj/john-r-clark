@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+---
+
+<Base title="Contact" description="Request a wallpaper, painting or handyman estimate. You reach John directly, no call centers.">
+  <section class="star-field px-4 py-14 text-white md:px-8">
+    <div class="mx-auto max-w-6xl">
+      <p class="eyebrow mb-4 text-silver"><span class="text-flag-red">★</span> Get in Touch</p>
+      <h1 class="font-black" style="font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -0.02em">
+        Let's Talk About Your Project.
+      </h1>
+      <p class="mt-4 max-w-xl text-xl text-white/80">No call centers. No automated responses. You reach John directly.</p>
+    </div>
+  </section>
+  <div class="stripes"></div>
+
+  <section class="bg-white px-4 py-16 md:px-8 md:py-24">
+    <div class="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="heading-underline mb-8 text-2xl font-bold text-navy">Request an Estimate</h2>
+        <ContactForm />
+      </div>
+
+      <div class="flex flex-col gap-6 lg:col-span-5">
+        <div class="border border-silver p-6">
+          <h3 class="eyebrow mb-6 border-b border-silver pb-4 text-steel">Direct Contact</h3>
+          <ul class="space-y-6">
+            <li class="flex gap-4">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-navy text-white"><Icon name="phone" /></span>
+              <div>
+                <p class="eyebrow text-steel">Phone</p>
+                <a href={SITE.phoneHref} class="text-xl font-bold text-navy hover:text-flag-red">{SITE.phone}</a>
+                <p class="font-sans text-sm text-steel">Call or text, Monday through Saturday</p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-navy text-white"><Icon name="mail" /></span>
+              <div class="min-w-0">
+                <p class="eyebrow text-steel">Email</p>
+                <a href={`mailto:${SITE.email}`} class="break-all text-lg text-navy hover:text-flag-red">{SITE.email}</a>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-navy text-white"><Icon name="pin" /></span>
+              <div>
+                <p class="eyebrow text-steel">Service Area</p>
+                <p class="text-lg text-ink">{SITE.area}</p>
+                <p class="font-sans text-sm text-steel">{SITE.counties}</p>
+              </div>
+            </li>
+            <li class="flex gap-4">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-navy text-white"><Icon name="clock" /></span>
+              <div>
+                <p class="eyebrow text-steel">Hours</p>
+                <p class="text-lg text-ink">{SITE.hours}</p>
+                <p class="font-sans text-sm text-steel">{SITE.hoursNote}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex items-start gap-4 border-l-8 border-flag-red bg-tan/50 p-6">
+          <span class="text-2xl text-flag-red">★</span>
+          <p class="text-base text-ink">
+            <strong>Veterans &amp; military families:</strong> make sure to check the box on the form. John takes care of
+            his own.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,127 @@
+---
+import { SERVICE_OPTIONS } from '../config';
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<form id="contact-form" novalidate class="scroll-mt-28">
+  <div class="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+    <div>
+      <label class="field-label" for="name">Full Name <span class="text-flag-red">*</span></label>
+      <input class="field-input" id="name" name="name" placeholder="Your name" required autocomplete="name" type="text" />
+    </div>
+    <div>
+      <label class="field-label" for="phone">Phone Number <span class="text-flag-red">*</span></label>
+      <input class="field-input" id="phone" name="phone" placeholder="(555) 000-0000" required autocomplete="tel" inputmode="tel" type="tel" />
+    </div>
+  </div>
+
+  <div class="mb-5">
+    <label class="field-label" for="email">Email Address</label>
+    <input class="field-input" id="email" name="email" placeholder="your@email.com" autocomplete="email" type="email" />
+  </div>
+
+  <div class="mb-5">
+    <label class="field-label" for="service">Service Needed <span class="text-flag-red">*</span></label>
+    <select class="field-input" id="service" name="service" required>
+      <option value="" disabled selected>Select a service...</option>
+      {
+        SERVICE_OPTIONS.map((g) => (
+          <optgroup label={g.group}>
+            {g.items.map((item) => (
+              <option value={item}>{item}</option>
+            ))}
+          </optgroup>
+        ))
+      }
+    </select>
+  </div>
+
+  <div class="mb-6">
+    <label class="field-label" for="message">Tell Me About the Job</label>
+    <textarea class="field-input" id="message" name="message" placeholder="Room size, property type, any details that help..."></textarea>
+  </div>
+
+  <div class="mb-8 flex items-start gap-3">
+    <input class="mt-1.5 h-5 w-5 shrink-0 cursor-pointer accent-navy" id="veteran" name="veteran" type="checkbox" />
+    <label class="cursor-pointer font-sans text-sm font-semibold uppercase tracking-wider text-ink" for="veteran">
+      <span class="mr-1 text-flag-red">★</span> I am a veteran or active-duty military member
+    </label>
+  </div>
+
+  <!-- Honeypot: real people never see or fill this. Bots do. -->
+  <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+    <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  {turnstileKey && <div class="cf-turnstile mb-6" data-sitekey={turnstileKey}></div>}
+
+  <button class="btn btn-red w-full md:w-auto" id="submit-btn" type="submit">Send Request</button>
+  <p class="mt-4 hidden font-sans text-sm font-semibold text-flag-red" id="error-msg" role="alert"></p>
+</form>
+
+<div id="success-msg" class="hidden border-l-8 border-flag-red bg-white p-8 shadow" role="status">
+  <p class="eyebrow mb-2 text-flag-red">★ Message Received</p>
+  <p class="text-lg text-steel">
+    John will be in touch directly, usually within one business day. No automated responses, no runaround.
+  </p>
+</div>
+
+{turnstileKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>}
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const success = document.getElementById('success-msg');
+  const errorMsg = document.getElementById('error-msg');
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+  const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
+
+  const showError = (msg: string) => {
+    if (!errorMsg) return;
+    errorMsg.textContent = msg;
+    errorMsg.classList.remove('hidden');
+  };
+
+  // Friendly (555) 123-4567 formatting as you type
+  phoneInput?.addEventListener('input', () => {
+    let v = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+    if (v.length >= 7) v = `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}`;
+    else if (v.length >= 4) v = `(${v.slice(0, 3)}) ${v.slice(3)}`;
+    else if (v.length > 0) v = `(${v}`;
+    phoneInput.value = v;
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg?.classList.add('hidden');
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (!String(data.name || '').trim() || !String(data.phone || '').trim() || !String(data.service || '').trim()) {
+      showError('Please fill in your name, phone number, and the service you need.');
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+    }
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || 'Something went wrong.');
+      form.classList.add('hidden');
+      success?.classList.remove('hidden');
+      success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+      showError((err as Error).message + ' You can also just call John directly.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Request';
+      }
+    }
+  });
+</script>

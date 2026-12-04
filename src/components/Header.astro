@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/john-r-clark-nav-logo.png';
+import Icon from './Icon.astro';
+import { SITE, NAV } from '../config';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+---
+
+<div class="flag-rule"></div>
+<header class="sticky top-0 z-40 border-b-2 border-silver bg-white">
+  <div class="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 md:px-8">
+    <a href="/" aria-label="John R Clark & CO, home">
+      <Image src={logo} alt="John R Clark & CO" height={112} class="h-36 w-auto" loading="eager" />
+    </a>
+
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Main">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'eyebrow pb-1 transition-colors',
+              isActive(item.href)
+                ? 'border-b-2 border-flag-red text-flag-red'
+                : 'text-navy hover:text-flag-red',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hidden items-center gap-3 lg:flex">
+      <a href={SITE.phoneHref} class="btn btn-navy px-5 py-3">
+        <Icon name="phone" class="h-4 w-4" />
+        {SITE.phone}
+      </a>
+    </div>
+
+    <!-- Mobile: tap-to-call + menu (no JavaScript needed) -->
+    <div class="flex items-center gap-1 lg:hidden">
+      <a
+        href={SITE.phoneHref}
+        class="flex h-11 w-11 items-center justify-center rounded-full bg-flag-red text-white"
+        aria-label={`Call ${SITE.phone}`}
+      >
+        <Icon name="phone" class="h-5 w-5" />
+      </a>
+      <details class="group">
+        <summary
+          class="flex h-11 w-11 cursor-pointer list-none items-center justify-center text-navy [&::-webkit-details-marker]:hidden"
+          aria-label="Open menu"
+        >
+          <Icon name="menu" class="h-8 w-8" />
+        </summary>
+        <nav
+          class="absolute left-0 right-0 top-full border-b-2 border-silver bg-white px-4 py-3 shadow-lg"
+          aria-label="Mobile"
+        >
+          {
+            NAV.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'eyebrow block border-b border-silver/50 py-4 text-base last:border-0',
+                  isActive(item.href) ? 'text-flag-red' : 'text-navy',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a href="/contact#contact-form" class="btn btn-red mt-3 w-full">Request a Quote</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
