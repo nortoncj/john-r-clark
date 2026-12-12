@@ -12,6 +12,7 @@ const entries = (await getCollection('gallery')).sort((a, b) => a.data.order - b
 const items = await Promise.all(
   entries.map(async (e) => ({
     ...e.data,
+    id: e.id,
     catSlug: slug(e.data.category),
     full: (await getImage({ src: e.data.image, width: 1600 })).src,
   }))
@@ -67,7 +68,8 @@ const categories = [...new Map(items.map((i) => [i.catSlug, i.category])).entrie
           items.map((i) => (
             <button
               type="button"
-              class="card g-item overflow-hidden text-left"
+              id={i.id}
+              class="card g-item overflow-hidden text-left scroll-mt-28"
               data-cat={i.catSlug}
               data-full={i.full}
               data-title={i.title}
@@ -139,13 +141,24 @@ const categories = [...new Map(items.map((i) => [i.catSlug, i.category])).entrie
   const title = document.getElementById('lb-title')!;
   const caption = document.getElementById('lb-caption')!;
 
-  buttons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter;
-      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
-      items.forEach((it) => it.classList.toggle('is-hidden', f !== 'all' && it.dataset.cat !== f));
-    })
-  );
+  const applyFilter = (f: string) => {
+    buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.filter === f));
+    items.forEach((it) => it.classList.toggle('is-hidden', f !== 'all' && it.dataset.cat !== f));
+  };
+
+  buttons.forEach((btn) => btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all')));
+
+  // Deep links: /gallery?filter=carpentry preselects a category; #item-id scrolls to that photo
+  const params = new URLSearchParams(location.search);
+  const initial = params.get('filter');
+  if (initial && [...buttons].some((b) => b.dataset.filter === initial)) applyFilter(initial);
+  if (location.hash) {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target?.classList.contains('g-item')) {
+      if (target.classList.contains('is-hidden')) applyFilter('all');
+      target.scrollIntoView({ block: 'start' });
+    }
+  }
 
   items.forEach((it) =>
     it.addEventListener('click', () => {

@@ -11,6 +11,7 @@ const services = defineCollection({
       order: z.number().default(0),
       image: image().optional(),
       imageAlt: z.string().optional(),
+      faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     }),
 });
 

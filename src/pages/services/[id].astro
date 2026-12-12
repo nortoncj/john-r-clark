@@ -14,6 +14,18 @@ export async function getStaticPaths() {
 
 const { entry, others } = Astro.props;
 const { Content } = await render(entry);
+const faq = entry.data.faq ?? [];
+const faqSchema = faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    }
+  : null;
 ---
 
 <Base title={entry.data.title} description={entry.data.excerpt}>
@@ -50,6 +62,28 @@ const { Content } = await render(entry);
       </div>
     </div>
   </section>
+
+  {
+    faq.length > 0 && (
+      <section class="border-t border-silver/50 bg-white px-4 pb-16 pt-14 md:px-8">
+        <div class="mx-auto max-w-4xl">
+          <h2 class="heading-underline mb-8 text-2xl font-bold text-navy">Frequently asked questions</h2>
+          <div class="flex flex-col gap-3">
+            {faq.map(({ q, a }) => (
+              <details class="faq-item card group">
+                <summary class="flex cursor-pointer list-none items-start justify-between gap-4 p-5 text-lg font-bold text-navy">
+                  <span>{q}</span>
+                  <span class="faq-icon text-flag-red" aria-hidden="true">+</span>
+                </summary>
+                <p class="px-5 pb-5 text-lg text-steel">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+        <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+      </section>
+    )
+  }
 
   <section class="bg-paper px-4 py-14 md:px-8">
     <div class="mx-auto max-w-4xl">

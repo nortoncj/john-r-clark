@@ -18,12 +18,17 @@ const featured = (await getCollection('gallery')).sort((a, b) => a.data.order - 
       <div class="flex flex-col gap-6">
         <p class="eyebrow text-silver"><span class="text-flag-red">★</span> Serving Veterans &amp; Family Operated</p>
         <h1 class="font-black" style="font-size: clamp(2.2rem, 5.5vw, 3.6rem); letter-spacing: -0.02em">
-          30 Years of Straight Talk &amp; Solid Work.
+          Wallpaper, Property Maintenance &amp; Handyman Services.
         </h1>
         <p class="max-w-lg text-xl text-white/85">
-          Serving veterans and anyone who needs the job done right. Professional wallpaper installation and property
-          maintenance.
+          30 years of straight talk and solid work across Tampa Bay. One call covers the wallpaper install, the
+          maintenance list, and every repair in between.
         </p>
+        <ul class="flex flex-col gap-2 text-lg font-semibold text-white sm:flex-row sm:flex-wrap sm:gap-x-6">
+          <li><a href="/services/wallpaper-installation" class="hover:underline"><span class="text-flag-red" aria-hidden="true">★</span> Wallpaper Installation</a></li>
+          <li><a href="/services/drywall-repair-property-maintenance" class="hover:underline"><span class="text-flag-red" aria-hidden="true">★</span> Property Maintenance</a></li>
+          <li><a href="/services" class="hover:underline"><span class="text-flag-red" aria-hidden="true">★</span> Handyman Services</a></li>
+        </ul>
         <div class="flex flex-col gap-3 pt-2 sm:flex-row">
           <a href="/contact#contact-form" class="btn btn-red">Request a Quote</a>
           <a href={SITE.phoneHref} class="btn btn-light">
