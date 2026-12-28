@@ -14,7 +14,7 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const fullTitle = title
   ? `${title} | ${SITE.name}`
-  : `${SITE.name} | Wallpaper Installation & Handyman, Tampa Bay`;
+  : ` Wallpaper Installation & Handyman | ${SITE.name}`;
 
 const schema = {
   '@context': 'https://schema.org',
